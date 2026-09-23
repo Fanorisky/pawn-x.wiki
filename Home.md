@@ -24,8 +24,9 @@ as a standalone replacement for YSI (not a co-resident of it).
 |---|---|
 | `___` varargs forwarding | `y_va` |
 | `foreach` + `set*` natives (+ multi-dim) | `y_iterate` / `y_foreach` |
-| `iterfunc` generators | y_iterate custom iterators |
-| `hook` keyword (+ `hook:N` priority) | `y_hooks` (compile-time) |
+| `iterfunc` generators (+ stateful `&acc`) | y_iterate custom iterators |
+| `<players>` / `<vehicles>` / `<actors>` | `Iterator:Player/Vehicle/Actor` |
+| `hook` keyword (+ `hook:N`, `hook default`) | `y_hooks` (compile-time) |
 | `dynhook` runtime hooks | *(YSI has no runtime equivalent)* |
 
 Every feature was run on a real `omp-server` and diffed against YSI — see the

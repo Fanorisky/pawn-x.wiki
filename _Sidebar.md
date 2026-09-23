@@ -7,6 +7,7 @@
 - [[Varargs]] — `___`
 - [[Iteration]] — `foreach` + `set*`
 - [[Generators]] — `iterfunc`
+- [[Entity Iterators]] — Player/Vehicle/Actor
 - [[Hooks]] — `hook`
 - [[Runtime Hooks]] — `dynhook`
 

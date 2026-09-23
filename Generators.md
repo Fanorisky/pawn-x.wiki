@@ -31,7 +31,29 @@ Extra arguments (`lo`, `hi` above) are evaluated once, at loop entry.
 foreach (new i : Range(0, 10))        { }   // 0 1 2 ... 9
 foreach (new i : RangeStep(0, 10, 2)) { }   // 0 2 4 6 8
 foreach (new i : Powers(2, 1000))     { }   // 1 2 4 ... < 1000
+foreach (new i : Fib(50))             { }   // 1 1 2 3 5 8 13 21 34 (stateful)
 ```
+
+## Stateful generators (`&acc`)
+
+`cur` carries only the last emitted value. When a generator needs to remember
+more (Fibonacci needs the value two-back, an internal counter, …), give it a
+**leading reference parameter**: it becomes a persistent hidden cell (init 0)
+threaded across every call, passed by reference.
+
+```pawn
+iterfunc stock Fib(&acc, cur, limit)
+{
+    if (cur == ITER_STOP) { acc = 0; return 1; }   // first: emit 1, prev = 0
+    new nxt = cur + acc;
+    if (nxt >= limit) return ITER_STOP;
+    acc = cur;                                      // remember current as next "prev"
+    return nxt;
+}
+```
+
+This is YSI's `&iterstate` analogue. (`state` is a reserved word — name the
+reference something else, e.g. `acc`.)
 
 ## Notes
 

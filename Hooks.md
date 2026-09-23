@@ -48,6 +48,25 @@ hook:-5 OnFoo(a)  { ... }   // runs later
 Higher priority runs first; equal priority keeps source order. The dispatcher is
 stable-sorted at compile time (identically in both passes) — no scan, no opcode.
 
+## Default return (`hook default`)
+
+By default the callback returns the last hook's chain value. To force a
+fall-through default — YSI's `HOOK_RET` (e.g. a command callback that must
+default to 0 unless a hook claims it) — declare:
+
+```pawn
+hook default OnPlayerCommandText = 0;
+
+hook OnPlayerCommandText(playerid, cmd[])
+{
+    if (isMine(cmd)) { /* ... */ return HOOK_STOP_1; }   // claim it -> return 1
+    return HOOK_CONTINUE;                                 // else fall through to 0
+}
+```
+
+If no hook stops the chain, it returns the declared default instead of the
+CONTINUE value.
+
 ## Notes
 
 - All hooks of one callback must share an argument **shape** (class + dims per

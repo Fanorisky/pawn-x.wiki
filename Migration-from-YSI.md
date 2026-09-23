@@ -36,6 +36,8 @@ Mixing them is a hard compile error (the pawn-x includes detect YSI and stop).
 | *(none)* | `setget(name, index)` |
 | `foreach (new v : Name)` | `foreach (new v : name)` |
 | `foreach (new v : Reverse(Name))` | `foreach (new v : Reverse(name))` |
+| `Iterator:Player` / `Vehicle` / `Actor` | `<players>` / `<vehicles>` / `<actors>` — see [[Entity Iterators]] |
+| stateful custom iterator (Fib) | `iterfunc Name(&acc, cur, ...)` (leading ref = state) |
 
 Model difference (index-set vs value-set) is in [[Iteration]]; identical for ids `< cap`.
 
@@ -47,6 +49,7 @@ Model difference (index-set vs value-set) is in [[Iteration]]; identical for ids
 | `Y_HOOKS_CONTINUE_RETURN_1` / `_0` | `HOOK_CONTINUE` / `HOOK_CONTINUE_0` |
 | `Y_HOOKS_BREAK_RETURN_0` / `_1` | `HOOK_STOP` / `HOOK_STOP_1` |
 | `PRE_HOOK` / `CHAIN_ORDER` | `hook:N Name()` (higher first) |
+| `HOOK_RET:Cb(){return 0;}` | `hook default Cb = 0;` |
 | *(no runtime equivalent)* | `dynhook_add/remove/replace/intercept` |
 
 ## Out of scope
