@@ -11,6 +11,14 @@
 - [[Hooks]] — `hook`
 - [[Runtime Hooks]] — `dynhook`
 
+**Async** *(experimental)*
+- [[Async]] — `async` / `await`
+- [[Async Combinators]] — all / any
+- [[Async Faults]] — errors & raise
+- [[Async Host Adapter]] — open.mp timers
+- [[Async vs PawnPlus]]
+- [[Async PawnPlus Interop]]
+
 **Guides**
 - [[Migration from YSI]]
 - [[Architecture]]

@@ -32,6 +32,25 @@ as a standalone replacement for YSI (not a co-resident of it).
 Every feature was run on a real `omp-server` and diffed against YSI — see the
 `experiments/*/RESULT.md` files in the repo.
 
+## Async / await *(experimental)*
+
+Beyond the YSI-replacement work, there's a native `async`/`await` coroutine system
+— the same territory [PawnPlus](https://github.com/IllidanS4/PawnPlus) covers, but
+done in the compiler with no plugin and no new opcode. It's on the
+`feat/native-async` branch (not merged yet), and it's been run on a real
+`omp-server`, resumed by real timers.
+
+```pawn
+async Countdown()
+{
+    await Async_Ms(1000);        // suspend on a real open.mp timer
+    print("one second later");
+}
+```
+
+Start at [[Async]]; the [[Async vs PawnPlus]] comparison and [[Async PawnPlus
+Interop]] (they run side by side, even in one `.amx`) are the interesting reads.
+
 ## Start here
 
 New to pawn-x → [[Getting Started]]. Coming from YSI → [[Migration from YSI]].
