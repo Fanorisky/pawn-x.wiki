@@ -1,11 +1,11 @@
-# Async host adapter (open.mp) — `async_omp.inc`
+# Async host adapter (open.mp): `async_omp.inc`
 
 `async.inc` gives you the coroutine machinery and the `Async_Resume(token, value)`
 seam, but it doesn't know what an event *is*. Under the compiler tests a synthetic
 pump calls `Async_Resume` by hand. On a real server you want real events driving it.
 
-`async_omp.inc` is that bridge for open.mp. It's tiny — it wires `Async_Resume` to
-`SetTimerEx` — and it's still no-plugin: only the compiler's emitted code plus two
+`async_omp.inc` is that bridge for open.mp. It's tiny (it wires `Async_Resume` to
+`SetTimerEx`) and it's still no-plugin: just the compiler's emitted code plus two
 script-side includes.
 
 ```pawn
@@ -32,11 +32,11 @@ public OnGameModeInit()
 main() {}
 ```
 
-## `Async_Self()` — why it exists
+## `Async_Self()`, and why it exists
 
 A coroutine that re-arms a timer several times (a loop of `await Async_Ms`) needs a
 stable token to be resumed by. `Async_Self()` gives you the coroutine's own arena
-slot. The reason it's a separate thing from `Async_Pending()`: `Async_Pending`/
+slot. The reason it's separate from `Async_Pending()`: `Async_Pending`/
 `Async_Register` mint a *fresh* alias slot each call, which would leak one slot per
 loop iteration. `Async_Self()` reuses the one slot the coroutine already owns, so a
 periodic task can await forever and still return to baseline. `Async_Ms` uses it
@@ -64,7 +64,7 @@ async LoopTimer()
 The seam is generic, so any `public` can resume a coroutine. Stash `Async_Self()`
 where your callback can reach it, and call `Async_Resume` (or `Async_ResumeError`,
 or `Async_GateFeed`) from there. That's how you'd wait on a dialog response, a DB
-query finishing, an HTTP callback — anything with a completion callback.
+query finishing, an HTTP callback, anything with a completion callback.
 
 ```pawn
 new g_waiter;
@@ -82,7 +82,7 @@ async WaitForThing()
 
 ## Wiring it on the server
 
-Compile with the patched compiler, point the server at it, done — **no plugin**:
+Compile with the patched compiler, point the server at it, done. No plugin:
 
 ```sh
 build/pawncc gm.pwn -i<qawno/include> -icompiler/include -ogm.amx
@@ -119,19 +119,19 @@ coroutines parked on real timers, resumed off the tick loop, all from one
 [async] lifetime: active coroutines now = 0 (expect 0)
 ```
 
-Read the ordering by timer delay (120 → 200 → 250 → 280 → 300 → 350 → 360 → 400 ms)
-and it's all correct, interleaved out of one tick loop. Everything from the other
-async pages shows up here on real timers: scalars (`base` still 1000 across two
-awaits), arrays (`buf` sums to 140), the loop task, [[Async Combinators]] fed by
-two timers, [[Async Faults]] both flavours. And `active = 0` at the end — no leak,
-even with the re-arming loop.
+Read the ordering by timer delay (120, 200, 250, 280, 300, 350, 360, 400 ms) and
+it's all correct, interleaved out of one tick loop. Everything from the other async
+pages shows up here on real timers: scalars (`base` still 1000 across two awaits),
+arrays (`buf` sums to 140), the loop task, [[Async Combinators]] fed by two timers,
+[[Async Faults]] in both flavours. And `active = 0` at the end, so no leak, even
+with the re-arming loop.
 
 The full reproduce steps and the annotated log live in the repo at
 `experiments/012-native-async/HOST-VALIDATION.md`.
 
 ## The honest caveat
 
-`Async_Ticks` is currently a coarse proxy (one "tick" ≈ one millisecond of timer
-resolution), not a true per-frame tick — open.mp drives timers off the tick loop
-and that's what we hang off. Good enough for waits; don't lean on it for
+`Async_Ticks` is currently a coarse proxy (one "tick" is about one millisecond of
+timer resolution), not a true per-frame tick. open.mp drives timers off the tick
+loop and that's what we hang off. Good enough for waits; don't lean on it for
 frame-exact timing.

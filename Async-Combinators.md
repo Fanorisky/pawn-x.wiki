@@ -1,10 +1,10 @@
 # Async combinators (`Async_All` / `Async_Any`)
 
-The equivalent of PawnPlus's `task_all` / `task_any`: fan several outstanding
-operations into one coroutine that wakes when they finish. It's pure library code
-over the `Async_Resume` seam — no compiler change, no new opcode.
+This is the equivalent of PawnPlus's `task_all` / `task_any`: fan several
+outstanding operations into one coroutine that wakes when they finish. It's pure
+library code over the `Async_Resume` seam, so no compiler change and no new opcode.
 
-The building block is a **gate**. A coroutine creates one, kicks off N operations,
+The building block is a *gate*. A coroutine creates one, kicks off N operations,
 and `await`s the gate. Each operation reports its completion with `Async_GateFeed`.
 
 ```pawn
@@ -61,28 +61,30 @@ any done first=77
 active=0 gates=0
 ```
 
-That `active=0 gates=0` at the end is the bit I actually care about: the coroutines
+That `active=0 gates=0` at the end is the bit I actually care about. The coroutines
 completed and the gates freed themselves, so nothing leaked. A gate releases its
 slot the moment its policy is met, *before* it wakes the awaiter, which is also what
 keeps it re-entrancy-safe.
 
 ## The one rule
 
-`await Async_Wait(g)` has to run **before** any `Async_GateFeed(g, …)`. In normal
-code that's automatic — the coroutine creates the gate, kicks off its operations,
-then awaits. It only bites you if you feed a gate whose awaiter hasn't parked yet.
+`await Async_Wait(g)` has to run *before* any `Async_GateFeed(g, …)`. In normal code
+that's automatic: the coroutine creates the gate, kicks off its operations, then
+awaits. It only bites you if you feed a gate whose awaiter hasn't parked yet, and in that
+case the feed just accumulates against a gate nobody is waiting on, which is a bug
+in your wiring rather than something the gate will catch for you.
 
 ## `Async_LastGate()` vs holding the id yourself
 
-In the example the "pump" is `main`, and it grabs the gate id with
-`Async_LastGate()` right after `Async_Start`. That's a convenience for demos and
-tests. Real code usually kicks the operations off *inside* the coroutine (a timer,
-a DB query, an HTTP call), and each of those already closes over `g` — so you rarely
-need `Async_LastGate()` outside a test harness.
+In the example the "pump" is `main`, and it grabs the gate id with `Async_LastGate()`
+right after `Async_Start`. That's a convenience for demos and tests. Real code
+usually kicks the operations off *inside* the coroutine (a timer, a DB query, an
+HTTP call), and each of those already closes over `g`, so you rarely need
+`Async_LastGate()` outside a test harness.
 
 On a live server the feeds come from real events. Point three timers at a gate and
-you've got a real "wait for all three" (from the host-validation run, `total=33`
-from two real open.mp timers feeding one `Async_All`):
+you've got a real "wait for all three". From the host-validation run, `total=33`
+came out of two real open.mp timers feeding one `Async_All`:
 
 ```pawn
 new g_gate;

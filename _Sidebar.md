@@ -4,18 +4,18 @@
 - [[Getting Started]]
 
 **Features**
-- [[Varargs]] — `___`
-- [[Iteration]] — `foreach` + `set*`
-- [[Generators]] — `iterfunc`
-- [[Entity Iterators]] — Player/Vehicle/Actor
-- [[Hooks]] — `hook`
-- [[Runtime Hooks]] — `dynhook`
+- [[Varargs]] (`___`)
+- [[Iteration]] (`foreach` + `set*`)
+- [[Generators]] (`iterfunc`)
+- [[Entity Iterators]] (Player/Vehicle/Actor)
+- [[Hooks]] (`hook`)
+- [[Runtime Hooks]] (`dynhook`)
 
 **Async** *(experimental)*
-- [[Async]] — `async` / `await`
-- [[Async Combinators]] — all / any
-- [[Async Faults]] — errors & raise
-- [[Async Host Adapter]] — open.mp timers
+- [[Async]] (`async` / `await`)
+- [[Async Combinators]] (all / any)
+- [[Async Faults]] (errors & raise)
+- [[Async Host Adapter]] (open.mp timers)
 - [[Async vs PawnPlus]]
 - [[Async PawnPlus Interop]]
 

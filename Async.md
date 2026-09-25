@@ -2,13 +2,13 @@
 
 > **Status: experimental**, on the `feat/native-async` branch (not merged to main
 > yet). Everything on this page and its sub-pages was compiled with the patched
-> `build/pawncc` and run on a real `omp-server` — the outputs you see are copied
-> from actual server logs, not made up. But it hasn't shipped to main, so treat it
-> as a preview.
+> `build/pawncc` and run on a real `omp-server`. The outputs you see are copied from
+> actual server logs, not made up. But it hasn't shipped to main, so treat it as a
+> preview.
 
 An `async` function is a coroutine. It runs, hits an `await`, hands control back to
-whoever called it, and resumes later — right where it stopped, with every local
-still intact — when the thing it waited on completes.
+whoever called it, and resumes later right where it stopped, with every local still
+intact, once the thing it waited on completes.
 
 ```pawn
 #include <async>
@@ -35,9 +35,9 @@ main()
 score=207
 ```
 
-The `(started; …)` line prints **before** `score=207`. That's the whole point:
+The `(started; …)` line prints *before* `score=207`. That's the whole point.
 `Async_Start` came back to `main` while `GetScore` was parked mid-flight, and the
-`Async_Resume` later dropped us back in with `s = 107`, `base` still holding 100.
+later `Async_Resume` dropped us back in with `s = 107` and `base` still holding 100.
 
 ## How it actually works
 
@@ -45,24 +45,25 @@ No plugin. No new AMX opcode. The compiler reuses the same coroutine engine that
 drives [[Generators]] (`iterfunc`/`yield`).
 
 Here's the part I found genuinely neat once it clicked. A normal local lives on the
-stack, and the stack frame is gone the moment you suspend — so most coroutine
+stack, and the stack frame is gone the moment you suspend, so most coroutine
 implementations copy the whole frame (or the whole machine) somewhere safe and copy
 it back. PawnPlus does exactly that: `memcpy` the stack and heap on every suspend.
 
-pawn-x doesn't copy anything. An `async` function's locals get **lifted** into a
+pawn-x doesn't copy anything. An `async` function's locals get *lifted* into a
 per-coroutine block `B` that lives in the data segment, not on the stack. Scalars,
-1-D and multi-dimensional arrays, strings — they all live in `B` for the whole life
-of the coroutine. So when you suspend, there's nothing to save: the data never sat
-on the stack in the first place. Resume just reloads a pointer and jumps back in.
+1-D and multi-dimensional arrays, strings, they all live in `B` for the whole life
+of the coroutine. So when you suspend there's nothing to save, because the data
+never sat on the stack in the first place. Resume just reloads a pointer and jumps
+back in.
 
-That block comes from a size-classed arena (8 / 32 / 128 / 512 cells; all tunable
+That block comes from a size-classed arena (8 / 32 / 128 / 512 cells, all tunable
 with `#define ASYNC_C0..C3_CELLS`). A coroutine gets the smallest class its block
 fits in. If a coroutine's block is bigger than the largest class, `Async_Start`
-cleanly returns token `0` and *doesn't* start it — no corruption, it just refuses.
+cleanly returns token `0` and *doesn't* start it. No corruption, it just refuses.
 
-Suspend is the shared `@yield.emit` helper (saves the resume point, unwinds the
-frame). Resume is a `call.pri` back into the body by token. If you want the gory
-version, [[Architecture]] has it.
+Suspend goes through the shared `@yield.emit` helper (saves the resume point,
+unwinds the frame). Resume is a `call.pri` back into the body by token. [[Architecture]]
+has the gory version if you want it.
 
 ## The core API
 
@@ -72,18 +73,18 @@ Async_Resume(token, val)  // deliver val into the parked await and resume; frees
 Async_ActiveCount()       // how many coroutines are allocated right now (baseline 0)
 ```
 
-`Async_Resume` is the **seam**. In the compiler tests it's driven by a synthetic
-pump (just calling it by hand). On a live server you want a real event source
-calling it — that's what [[Async Host Adapter]] wires up (`await Async_Ms(1000)`
-on an open.mp timer). Resuming a stale or already-finished token is a safe no-op,
-so you don't have to be paranoid about double-resumes.
+`Async_Resume` is the *seam*. In the compiler tests it's driven by a synthetic pump
+(just calling it by hand). On a live server you want a real event source calling it,
+which is what [[Async Host Adapter]] wires up (`await Async_Ms(1000)` on an open.mp
+timer). Resuming a stale or already-finished token is a safe no-op, so you don't
+have to be paranoid about double-resumes.
 
 Two lifetime helpers you'll meet in the examples:
 
-- `Async_Pending()` — call it inside a body as `new v = await Async_Pending();`. It
-  registers the *running* coroutine and hands you its token, so an outside event
-  can `Async_Resume(that_token, v)` later. Use it when the coroutine is an inner of
-  a composition and doesn't own the token `Async_Start` returned.
+- `Async_Pending()`. Call it inside a body as `new v = await Async_Pending();`. It
+  registers the *running* coroutine and hands you its token, so an outside event can
+  `Async_Resume(that_token, v)` later. Use it when the coroutine is an inner of a
+  composition and doesn't own the token `Async_Start` returned.
 - A plain top-level coroutine can just `await 0` and be resumed by the token
   `Async_Start` gave you.
 
@@ -114,7 +115,7 @@ async Outer()
 | Scalars | ✅ |
 | 1-D arrays / strings | ✅ (lifted into `B`) |
 | Multi-dimensional arrays | ✅ (data + indirection vector lifted) |
-| A leaf `await` inside a `for`/`while`/`do` loop | ✅ — see [[Async]] loop note below |
+| A leaf `await` inside a `for`/`while`/`do` loop | ✅ (see the loop note below) |
 | `await` mid-expression, `p + await F()` | ✅ (operand spill) |
 | Array / `&`reference **parameters** across an await | ❌ error 268 (they point into the caller's frame) |
 
@@ -132,7 +133,7 @@ async Greet(id)
 
 ## Loops and mid-expression awaits
 
-Both work, with one carve-out each. A **leaf** await (`await 0`, `await Async_Ms(…)`,
+Both work, with one carve-out each. A *leaf* await (`await 0`, `await Async_Ms(…)`,
 `await Async_Pending()`) is fine inside a loop, and the loop counter/accumulator
 survive:
 
@@ -141,27 +142,27 @@ async SumLoop()
 {
     new total = 0;
     for (new i = 0; i < 3; i++)
-        total += await 0;                 // resumed 3× -> total = 60
+        total += await 0;                 // resumed 3x -> total = 60
     printf("total=%d\n", total);
 }
 ```
 
-And an await can sit inside a bigger expression — the live operand temporaries get
+An await can also sit inside a bigger expression. The live operand temporaries get
 spilled into `B` and restored on resume:
 
 ```pawn
 new r = p + q + await F();                // p and q survive the suspend
 ```
 
-The two things that *don't* work here, both by design and both a clean compile
-error, not a silent miscompile:
+Two things *don't* work here, both by design, and both a clean compile error rather
+than a silent miscompile:
 
-- A **composed** `await asyncFn()` inside a loop → error 269. (A leaf await in a
-  loop is fine; it's specifically the compose path's hidden cells that don't
-  survive the loop back-edge.)
-- A leaf await used as a **non-final call argument**, e.g. `foo(await X(), y)` →
-  error 099. Pawn pushes call arguments in reverse, so `y` is already on the stack
-  when the await suspends, and the spill bound can't see it.
+- A *composed* `await asyncFn()` inside a loop, error 269. (A leaf await in a loop is
+  fine; it's specifically the compose path's hidden cells that don't survive the
+  loop back-edge.)
+- A leaf await used as a *non-final* call argument, e.g. `foo(await X(), y)`, error
+  099. Pawn pushes call arguments in reverse, so `y` is already on the stack when the
+  await suspends, and the spill bound can't see it.
 
 Both have the same one-line fix: pull the await out into its own statement.
 
@@ -171,11 +172,11 @@ new v = await asyncFn();  foo(v, y);      // instead of foo(await asyncFn(), y)
 
 ## The rest
 
-- Multiple parked coroutines, fan-in, "wait for all/any" → [[Async Combinators]]
-- Errors, recovering, propagating failures → [[Async Faults]]
-- Real timers and callbacks on open.mp → [[Async Host Adapter]]
-- How this stacks up against PawnPlus → [[Async vs PawnPlus]]
-- Running native async *and* PawnPlus in one script → [[Async PawnPlus Interop]]
+- Multiple parked coroutines, fan-in, "wait for all/any": [[Async Combinators]]
+- Errors, recovering, propagating failures: [[Async Faults]]
+- Real timers and callbacks on open.mp: [[Async Host Adapter]]
+- How this stacks up against PawnPlus: [[Async vs PawnPlus]]
+- Running native async *and* PawnPlus in one script: [[Async PawnPlus Interop]]
 
 ## Errors you might hit
 
@@ -192,12 +193,11 @@ new v = await asyncFn();  foo(v, y);      // instead of foo(await asyncFn(), y)
 Being honest about the edges, because the gap list matters more than the feature
 list:
 
-- **Suspending inside a nested non-async helper** — needs a full stack snapshot,
+- **Suspending inside a nested non-async helper.** Needs a full stack snapshot,
   which is the architecture we deliberately didn't take. Make the helper `async` and
   compose instead.
-- **Real OS threads** (PawnPlus `threaded` blocks) — out of scope; this is a
+- **Real OS threads** (PawnPlus `threaded` blocks). Out of scope; this is a
   single-threaded coroutine model.
-- **Cross-`.amx` await**, **multi-result binding** (`await X() -> (a, b)`) — not
-  done.
-- **JIT compatibility** — unverified. It leans on `sctrl 4/6`; proven on the
-  open.mp interpreter, untested under the AMX JIT.
+- **Cross-`.amx` await**, **multi-result binding** (`await X() -> (a, b)`). Not done.
+- **JIT compatibility.** Unverified. It leans on `sctrl 4/6`; proven on the open.mp
+  interpreter, untested under the AMX JIT.

@@ -1,9 +1,9 @@
 # Hooks (`hook`)
 
-The `hook` keyword lets one compilation unit declare **many handlers for one
-callback**; the compiler synthesises a single `public Name(...)` dispatcher that
-chains them. This replaces `y_hooks`' compile-time layer — with no `y_unique`
-boilerplate between bodies and no runtime bytecode rewriting.
+The `hook` keyword lets one compilation unit declare many handlers for one
+callback. The compiler synthesises a single `public Name(...)` dispatcher that
+chains them. It's the replacement for `y_hooks`' compile-time layer, minus the
+`y_unique` boilerplate between bodies and minus the runtime bytecode rewriting.
 
 ```pawn
 #include <hook>   // (or <pawn-x>)
@@ -16,12 +16,14 @@ hook OnPlayerConnect(playerid)
 
 hook OnPlayerConnect(playerid)
 {
-    // handler B — no boilerplate needed between bodies
+    // handler B, no boilerplate needed between bodies
     return HOOK_CONTINUE;
 }
 ```
 
-Calling `OnPlayerConnect(id)` (or the host firing it) runs both, in order.
+Calling `OnPlayerConnect(id)` (or the host firing it) runs both, in order. No
+magic. The compiler just glued the two bodies into one dispatcher and left you a
+normal-looking public to call.
 
 ## Chain control (return values)
 
@@ -36,8 +38,8 @@ Calling `OnPlayerConnect(id)` (or the host firing it) runs both, in order.
 
 ## Priority (`hook:N`)
 
-Hooks run in source order by default. Prefix a priority to override it without
-relying on include order — pawn-x's answer to YSI's `PRE_HOOK`/`CHAIN_ORDER`:
+Hooks run in source order by default. Prefix a priority to override that without
+leaning on include order. It's pawn-x's answer to YSI's `PRE_HOOK`/`CHAIN_ORDER`:
 
 ```pawn
 hook:100 OnFoo(a) { ... }   // higher priority runs earlier
@@ -46,13 +48,13 @@ hook:-5 OnFoo(a)  { ... }   // runs later
 ```
 
 Higher priority runs first; equal priority keeps source order. The dispatcher is
-stable-sorted at compile time (identically in both passes) — no scan, no opcode.
+stable-sorted at compile time, identically in both passes. No scan, no opcode.
 
 ## Default return (`hook default`)
 
-By default the callback returns the last hook's chain value. To force a
-fall-through default — YSI's `HOOK_RET` (e.g. a command callback that must
-default to 0 unless a hook claims it) — declare:
+By default the callback returns the last hook's chain value. Sometimes you want a
+forced fall-through default instead, which is YSI's `HOOK_RET` (say a command
+callback that must default to 0 unless a hook claims it). Declare it:
 
 ```pawn
 hook default OnPlayerCommandText = 0;
@@ -69,9 +71,9 @@ CONTINUE value.
 
 ## Notes
 
-- All hooks of one callback must share an argument **shape** (class + dims per
-  position); a mismatch is a compile error.
+- All hooks of one callback must share an argument *shape* (class + dims per
+  position). A mismatch is a compile error.
 - `hook Name(...)` also makes `Name(...)` directly callable even if nothing else
   declared it.
 - Cross-`.amx` chaining is handled by the host (open.mp `CallInSides`).
-- To add/remove/replace handlers **at runtime**, see [[Runtime Hooks]].
+- To add/remove/replace handlers at runtime, see [[Runtime Hooks]].

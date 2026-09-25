@@ -1,15 +1,15 @@
 # Generators (`iterfunc`)
 
-An `iterfunc` is a function `foreach` can iterate directly — a **lazy generator**
-that computes the next value from the current one, storing nothing. It is the
-native, zero-alloc answer to YSI's custom iterators (which don't even compile on
-the current open.mp toolchain).
+An `iterfunc` is a function `foreach` can iterate directly: a lazy generator that
+computes the next value from the current one, storing nothing. It's the native,
+zero-alloc answer to YSI's custom iterators (which don't even compile on the
+current open.mp toolchain).
 
 ## Protocol
 
 A generator takes `cur` as its first parameter plus any loop-invariant args. The
-first call receives `cur == ITER_STOP` (the seed) and returns the first value;
-each later call returns the next value, or `ITER_STOP` to end.
+first call receives `cur == ITER_STOP` (the seed) and returns the first value.
+Each later call returns the next value, or `ITER_STOP` to end.
 
 ```pawn
 iterfunc stock Count(cur, lo, hi)
@@ -21,7 +21,9 @@ iterfunc stock Count(cur, lo, hi)
 foreach (new i : Count(0, 10)) { }   // 0..9
 ```
 
-Extra arguments (`lo`, `hi` above) are evaluated once, at loop entry.
+Extra arguments (`lo`, `hi` above) are evaluated once, at loop entry. Nothing is
+allocated, and nothing is stored between calls except whatever you thread through
+`cur` yourself. That's the whole appeal.
 
 ## Ready-made generators (`<iterators>`)
 
@@ -36,10 +38,10 @@ foreach (new i : Fib(50))             { }   // 1 1 2 3 5 8 13 21 34 (stateful)
 
 ## Stateful generators (`&acc`)
 
-`cur` carries only the last emitted value. When a generator needs to remember
-more (Fibonacci needs the value two-back, an internal counter, …), give it a
-**leading reference parameter**: it becomes a persistent hidden cell (init 0)
-threaded across every call, passed by reference.
+`cur` only carries the last emitted value. When a generator needs to remember more
+than that (Fibonacci needs the value two-back, or an internal counter), give it a
+leading reference parameter. It becomes a persistent hidden cell (init 0) threaded
+across every call, passed by reference.
 
 ```pawn
 iterfunc stock Fib(&acc, cur, limit)
@@ -52,14 +54,14 @@ iterfunc stock Fib(&acc, cur, limit)
 }
 ```
 
-This is YSI's `&iterstate` analogue. (`state` is a reserved word — name the
-reference something else, e.g. `acc`.)
+This is YSI's `&iterstate` analogue. One gotcha: `state` is a reserved word, so
+name the reference something else, like `acc`.
 
 ## Notes
 
-- A generator defines its own order, so `Reverse(...)` around a generator is an
-  error — reverse the logic inside the generator instead.
+- A generator defines its own order, so wrapping `Reverse(...)` around one is an
+  error. Reverse the logic inside the generator instead.
 - `ITER_STOP` is `cellmin`; return it to end iteration.
 
-Generators are opt-in (`iterfunc` qualifier) and emit no new AMX opcode — the
-output runs on an unmodified server.
+Generators are opt-in (the `iterfunc` qualifier) and emit no new AMX opcode, so
+the output runs on an unmodified server.

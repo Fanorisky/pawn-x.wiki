@@ -19,7 +19,7 @@ cmake --build build -j$(nproc)
 gcc -m32 -shared -fPIC -DLINUX -Icompiler/source/amx -Icompiler/source/linux \
   deps/iterset/iterset.c -o iterset.so
 
-# dynhook plugin (runtime hooks) — needs subhook (upstream Zeex/subhook is gone;
+# dynhook plugin (runtime hooks) needs subhook (upstream Zeex/subhook is gone;
 # clone the Dasharo/subhook or tianocore/edk2-subhook mirror into deps/subhook)
 gcc -m32 -fPIC -DSUBHOOK_STATIC -c deps/subhook/subhook.c -o subhook.o
 g++ -m32 -shared -fPIC -DLINUX -DSUBHOOK_STATIC -Icompiler/source/amx \
@@ -37,10 +37,10 @@ build/pawncc gm.pwn -icompiler/include -i<your-stdlib-include-dir>
 
 Copy `iterset.so` / `dynhook.so` to the server's `plugins/` folder and list them:
 
-- **open.mp** — `config.json` → `"pawn": { "legacy_plugins": ["iterset", "dynhook"] }`
-- **SA-MP** — `server.cfg` → `plugins iterset.so dynhook.so`
+- open.mp: `config.json` -> `"pawn": { "legacy_plugins": ["iterset", "dynhook"] }`
+- SA-MP: `server.cfg` -> `plugins iterset.so dynhook.so`
 
-Only [[Runtime Hooks]] (`dynhook`) need a plugin; the compiler `hook` keyword and
+Only [[Runtime Hooks]] (`dynhook`) need a plugin. The compiler `hook` keyword and
 everything else run with no plugin at all.
 
 ## Hello, pawn-x
@@ -64,6 +64,6 @@ main()
 }
 ```
 
-> Do **not** include YSI's `y_va` / `y_iterate` / `y_hooks` in the same script.
-> pawn-x reserves `foreach` and `hook` as keywords and the includes error out if
-> YSI is detected. See [[Migration from YSI]].
+> Don't include YSI's `y_va` / `y_iterate` / `y_hooks` in the same script. pawn-x
+> reserves `foreach` and `hook` as keywords, and the includes error out if YSI is
+> detected. See [[Migration from YSI]].

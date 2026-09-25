@@ -1,8 +1,8 @@
 # Migration from YSI
 
 pawn-x replaces YSI's language-tamer core (`y_va`, `y_iterate`/`y_foreach`,
-`y_hooks`). It is a **standalone** replacement — it reserves `foreach`/`hook` as
-keywords, so remove the YSI includes rather than keep them alongside.
+`y_hooks`). It's a *standalone* replacement: it reserves `foreach`/`hook` as
+keywords, so remove the YSI includes rather than keeping them alongside.
 
 ```pawn
 // remove
@@ -15,7 +15,7 @@ keywords, so remove the YSI includes rather than keep them alongside.
 
 Mixing them is a hard compile error (the pawn-x includes detect YSI and stop).
 
-## Varargs — see [[Varargs]]
+## Varargs (see [[Varargs]])
 
 | `y_va` | pawn-x |
 |---|---|
@@ -24,7 +24,7 @@ Mixing them is a hard compile error (the pawn-x includes detect YSI and stop).
 | `va_format(dst, size, fmt, va_start<3>)` | `format(dst, size, fmt, ___)` |
 | `strcpy(d, va_return(fmt, va_start<3>), s)` | `format` into a local, `return` it |
 
-## Iterators — see [[Iteration]]
+## Iterators (see [[Iteration]])
 
 | `y_iterate` | pawn-x |
 |---|---|
@@ -36,12 +36,13 @@ Mixing them is a hard compile error (the pawn-x includes detect YSI and stop).
 | *(none)* | `setget(name, index)` |
 | `foreach (new v : Name)` | `foreach (new v : name)` |
 | `foreach (new v : Reverse(Name))` | `foreach (new v : Reverse(name))` |
-| `Iterator:Player` / `Vehicle` / `Actor` | `<players>` / `<vehicles>` / `<actors>` — see [[Entity Iterators]] |
+| `Iterator:Player` / `Vehicle` / `Actor` | `<players>` / `<vehicles>` / `<actors>` (see [[Entity Iterators]]) |
 | stateful custom iterator (Fib) | `iterfunc Name(&acc, cur, ...)` (leading ref = state) |
 
-Model difference (index-set vs value-set) is in [[Iteration]]; identical for ids `< cap`.
+The model difference (index-set vs value-set) is in [[Iteration]]; it's identical
+for ids `< cap`.
 
-## Hooks — see [[Hooks]] / [[Runtime Hooks]]
+## Hooks (see [[Hooks]] / [[Runtime Hooks]])
 
 | `y_hooks` | pawn-x |
 |---|---|
@@ -55,5 +56,5 @@ Model difference (index-set vs value-set) is in [[Iteration]]; identical for ids
 ## Out of scope
 
 Other YSI libraries (`y_commands`, `y_ini`, `y_inline`, `y_timers`, `y_groups`, …)
-are not replaced by pawn-x and don't clash with it — keep using them or an
-open.mp alternative.
+aren't replaced by pawn-x and don't clash with it. Keep using them, or an open.mp
+alternative.

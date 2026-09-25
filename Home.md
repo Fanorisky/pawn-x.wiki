@@ -1,20 +1,20 @@
 # pawn-x
 
-**Native Pawn language features that replace YSI's script-side layer** — for the
+**Native Pawn language features that replace YSI's script-side layer**, for the
 open.mp / SA-MP Pawn compiler.
 
-YSI implements varargs, iterators, and hooks with fragile script-side machinery
-(macros, `#emit` assembly, runtime bytecode scanning/rewriting). pawn-x moves
-those into the compiler and a small companion plugin, so you get the same
-abilities — **cheaper, deterministic, ~19× smaller output, no bytecode surgery** —
-as a standalone replacement for YSI (not a co-resident of it).
+YSI implements varargs, iterators, and hooks with fragile script-side machinery:
+macros, `#emit` assembly, runtime bytecode scanning and rewriting. pawn-x moves all
+of that into the compiler and a small companion plugin, so you get the same
+abilities (cheaper, deterministic, ~19× smaller output, no bytecode surgery) as a
+standalone replacement for YSI, not a co-resident of it.
 
 ## Two pillars
 
-- **Compiler** — everything known at compile time: [[Varargs]] (`___`),
-  [[Iteration]] (`foreach` + `set*`), [[Generators]] (`iterfunc`), and
-  [[Hooks]] (`hook`). Pure codegen, no new opcodes; the `.amx` runs on any AMX host.
-- **Companion plugin** — the runtime-only piece: [[Runtime Hooks]] (`dynhook`) —
+- **Compiler.** Everything known at compile time: [[Varargs]] (`___`),
+  [[Iteration]] (`foreach` + `set*`), [[Generators]] (`iterfunc`), and [[Hooks]]
+  (`hook`). Pure codegen, no new opcodes; the `.amx` runs on any AMX host.
+- **Companion plugin.** The runtime-only piece: [[Runtime Hooks]] (`dynhook`) to
   add/remove/replace hook handlers while the server runs, and transparently
   intercept built-in callbacks. See [[Architecture]].
 
@@ -29,14 +29,14 @@ as a standalone replacement for YSI (not a co-resident of it).
 | `hook` keyword (+ `hook:N`, `hook default`) | `y_hooks` (compile-time) |
 | `dynhook` runtime hooks | *(YSI has no runtime equivalent)* |
 
-Every feature was run on a real `omp-server` and diffed against YSI — see the
-`experiments/*/RESULT.md` files in the repo.
+Every feature was run on a real `omp-server` and diffed against YSI; the
+`experiments/*/RESULT.md` files in the repo have the captured output.
 
 ## Async / await *(experimental)*
 
-Beyond the YSI-replacement work, there's a native `async`/`await` coroutine system
-— the same territory [PawnPlus](https://github.com/IllidanS4/PawnPlus) covers, but
-done in the compiler with no plugin and no new opcode. It's on the
+Beyond the YSI-replacement work, there's a native `async`/`await` coroutine system.
+It's the same territory [PawnPlus](https://github.com/IllidanS4/PawnPlus) covers,
+but done in the compiler with no plugin and no new opcode. It lives on the
 `feat/native-async` branch (not merged yet), and it's been run on a real
 `omp-server`, resumed by real timers.
 
@@ -48,9 +48,10 @@ async Countdown()
 }
 ```
 
-Start at [[Async]]; the [[Async vs PawnPlus]] comparison and [[Async PawnPlus
-Interop]] (they run side by side, even in one `.amx`) are the interesting reads.
+Start at [[Async]]. The [[Async vs PawnPlus]] comparison and [[Async PawnPlus
+Interop]] page (they run side by side, even in one `.amx`) are the interesting
+reads.
 
 ## Start here
 
-New to pawn-x → [[Getting Started]]. Coming from YSI → [[Migration from YSI]].
+New to pawn-x? [[Getting Started]]. Coming from YSI? [[Migration from YSI]].
