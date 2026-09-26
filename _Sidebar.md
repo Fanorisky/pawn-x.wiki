@@ -10,6 +10,7 @@
 - [[Entity Iterators]] (Player/Vehicle/Actor)
 - [[Hooks]] (`hook`)
 - [[Runtime Hooks]] (`dynhook`)
+- [[Switch Codegen]] (compact `switch`)
 
 **Async** *(experimental)*
 - [[Async]] (`async` / `await`)

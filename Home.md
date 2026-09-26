@@ -12,8 +12,9 @@ standalone replacement for YSI, not a co-resident of it.
 ## Two pillars
 
 - **Compiler.** Everything known at compile time: [[Varargs]] (`___`),
-  [[Iteration]] (`foreach` + `set*`), [[Generators]] (`iterfunc`), and [[Hooks]]
-  (`hook`). Pure codegen, no new opcodes; the `.amx` runs on any AMX host.
+  [[Iteration]] (`foreach` + `set*`), [[Generators]] (`iterfunc`), [[Hooks]]
+  (`hook`), and leaner [[Switch Codegen]] (range cases stop bloating the `.amx`).
+  Pure codegen, no new opcodes; the `.amx` runs on any AMX host.
 - **Companion plugin.** The runtime-only piece: [[Runtime Hooks]] (`dynhook`) to
   add/remove/replace hook handlers while the server runs, and transparently
   intercept built-in callbacks. See [[Architecture]].
@@ -28,6 +29,7 @@ standalone replacement for YSI, not a co-resident of it.
 | `<players>` / `<vehicles>` / `<actors>` | `Iterator:Player/Vehicle/Actor` |
 | `hook` keyword (+ `hook:N`, `hook default`) | `y_hooks` (compile-time) |
 | `dynhook` runtime hooks | *(YSI has no runtime equivalent)* |
+| compact [[Switch Codegen]] (range cases) | *(stock-Pawn table bloat)* |
 
 Every feature was run on a real `omp-server` and diffed against YSI; the
 `experiments/*/RESULT.md` files in the repo have the captured output.
