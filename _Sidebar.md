@@ -13,6 +13,7 @@
 - [[Switch Codegen]] (compact `switch`)
 - [[Inline Closures]] (`inline` / `using inline`)
 - [[String Hashing]] (`hash()`)
+- [[Timers]] (`<timers>`)
 
 **Async**
 - [[Async]] (`async` / `await`)
