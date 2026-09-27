@@ -13,9 +13,9 @@ standalone replacement for YSI, not a co-resident of it.
 
 - **Compiler.** Everything known at compile time: [[Varargs]] (`___`),
   [[Iteration]] (`foreach` + `set*`), [[Generators]] (`iterfunc`), [[Hooks]]
-  (`hook`), [[Inline Closures]] (`inline` / `using inline`), and leaner
-  [[Switch Codegen]] (range cases stop bloating the `.amx`). Pure codegen, no new
-  opcodes; the `.amx` runs on any AMX host.
+  (`hook`), [[Inline Closures]] (`inline` / `using inline`), [[String Hashing]]
+  (`hash()`), and leaner [[Switch Codegen]] (range cases stop bloating the
+  `.amx`). Pure codegen, no new opcodes; the `.amx` runs on any AMX host.
 - **Companion plugin.** The runtime-only piece: [[Runtime Hooks]] (`dynhook`) to
   add/remove/replace hook handlers while the server runs, and transparently
   intercept built-in callbacks. See [[Architecture]].
@@ -32,6 +32,7 @@ standalone replacement for YSI, not a co-resident of it.
 | `dynhook` runtime hooks | *(YSI has no runtime equivalent)* |
 | `inline` closures (`using inline` / `using public<sig>`) | `y_inline` |
 | compact [[Switch Codegen]] (range cases) | *(stock-Pawn table bloat)* |
+| `hash()` compile-time + runtime string hashing | `y_stringhash` |
 
 Every feature was run on a real `omp-server` and diffed against YSI; the
 `experiments/*/RESULT.md` files in the repo have the captured output.

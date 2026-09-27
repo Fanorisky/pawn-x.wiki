@@ -12,6 +12,7 @@
 - [[Runtime Hooks]] (`dynhook`)
 - [[Switch Codegen]] (compact `switch`)
 - [[Inline Closures]] (`inline` / `using inline`)
+- [[String Hashing]] (`hash()`)
 
 **Async**
 - [[Async]] (`async` / `await`)
