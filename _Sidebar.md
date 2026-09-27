@@ -11,8 +11,9 @@
 - [[Hooks]] (`hook`)
 - [[Runtime Hooks]] (`dynhook`)
 - [[Switch Codegen]] (compact `switch`)
+- [[Inline Closures]] (`inline` / `using inline`)
 
-**Async** *(experimental)*
+**Async**
 - [[Async]] (`async` / `await`)
 - [[Async Combinators]] (all / any)
 - [[Async Faults]] (errors & raise)

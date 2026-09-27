@@ -1,10 +1,8 @@
 # Async / await (`async`)
 
-> **Status: experimental**, on the `feat/native-async` branch (not merged to main
-> yet). Everything on this page and its sub-pages was compiled with the patched
-> `build/pawncc` and run on a real `omp-server`. The outputs you see are copied from
-> actual server logs, not made up. But it hasn't shipped to main, so treat it as a
-> preview.
+> **Status: shipped** (merged to main). Everything on this page and its sub-pages
+> was compiled with the patched `build/pawncc` and run on a real `omp-server`. The
+> outputs you see are copied from actual server logs, not made up.
 
 An `async` function is a coroutine. It runs, hits an `await`, hands control back to
 whoever called it, and resumes later right where it stopped, with every local still
@@ -169,6 +167,36 @@ Both have the same one-line fix: pull the await out into its own statement.
 ```pawn
 new v = await asyncFn();  foo(v, y);      // instead of foo(await asyncFn(), y)
 ```
+
+## Task management
+
+Beyond starting and awaiting, a task can be kept, cancelled, bound to a completion
+callback, or timed out. This is the PawnPlus `task_*` surface, native.
+
+```pawn
+new t = Async_Start(Work, arg);
+Async_Keep(t);                    // do not free on completion; keep the result
+// ... later, after it completes ...
+if (Async_Done(t))
+    printf("result = %d", Async_Result(t));
+Async_Release(t);                 // free the kept task
+```
+
+- **Keep a result** (`task_keep`): `Async_Keep(token)` stops the task being freed
+  when it completes; `Async_Result` / `Async_HasResult` / `Async_Done` read it, and
+  `Async_Release` (alias `Async_Reset`) frees it. Without `Async_Keep`, a task frees
+  itself on completion.
+- **Cancel / kill** (`task_delete`): `Async_Cancel(token)` resumes a parked task
+  through the fault channel so its body sees `Async_Cancelled()`, cleans up, and
+  returns. `Async_Kill(token)` tears it down immediately without running the body.
+- **Completion callback** (`task_bind`): `Async_Bind(token, "OnDone")` fires public
+  `OnDone(token, result)` when the task completes; `Async_Detach` unbinds. (Host
+  dispatch uses `CallLocalFunction`, compiled under `ASYNC_HOST_CALLBACKS`.)
+- **Timeout** (`task_set_error_ms`): `Async_TimeoutGate(gate, ms)` fails an
+  `Async_Any` gate after `ms`, so whichever of the real op or the timeout arrives
+  first wins (race-free); `Async_Timeout(token, ms)` faults a task directly.
+- **Implicit fault auto-raise:** a leaf fault an inner coroutine never inspects is
+  auto-raised into its awaiter instead of dropping silently. See [[Async Faults]].
 
 ## The rest
 

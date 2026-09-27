@@ -13,8 +13,9 @@ standalone replacement for YSI, not a co-resident of it.
 
 - **Compiler.** Everything known at compile time: [[Varargs]] (`___`),
   [[Iteration]] (`foreach` + `set*`), [[Generators]] (`iterfunc`), [[Hooks]]
-  (`hook`), and leaner [[Switch Codegen]] (range cases stop bloating the `.amx`).
-  Pure codegen, no new opcodes; the `.amx` runs on any AMX host.
+  (`hook`), [[Inline Closures]] (`inline` / `using inline`), and leaner
+  [[Switch Codegen]] (range cases stop bloating the `.amx`). Pure codegen, no new
+  opcodes; the `.amx` runs on any AMX host.
 - **Companion plugin.** The runtime-only piece: [[Runtime Hooks]] (`dynhook`) to
   add/remove/replace hook handlers while the server runs, and transparently
   intercept built-in callbacks. See [[Architecture]].
@@ -29,18 +30,18 @@ standalone replacement for YSI, not a co-resident of it.
 | `<players>` / `<vehicles>` / `<actors>` | `Iterator:Player/Vehicle/Actor` |
 | `hook` keyword (+ `hook:N`, `hook default`) | `y_hooks` (compile-time) |
 | `dynhook` runtime hooks | *(YSI has no runtime equivalent)* |
+| `inline` closures (`using inline` / `using public<sig>`) | `y_inline` |
 | compact [[Switch Codegen]] (range cases) | *(stock-Pawn table bloat)* |
 
 Every feature was run on a real `omp-server` and diffed against YSI; the
 `experiments/*/RESULT.md` files in the repo have the captured output.
 
-## Async / await *(experimental)*
+## Async / await
 
 Beyond the YSI-replacement work, there's a native `async`/`await` coroutine system.
 It's the same territory [PawnPlus](https://github.com/IllidanS4/PawnPlus) covers,
-but done in the compiler with no plugin and no new opcode. It lives on the
-`feat/native-async` branch (not merged yet), and it's been run on a real
-`omp-server`, resumed by real timers.
+but done in the compiler with no plugin and no new opcode. It is merged to main and
+has been run on a real `omp-server`, resumed by real timers.
 
 ```pawn
 async Countdown()
@@ -50,9 +51,11 @@ async Countdown()
 }
 ```
 
-Start at [[Async]]. The [[Async vs PawnPlus]] comparison and [[Async PawnPlus
-Interop]] page (they run side by side, even in one `.amx`) are the interesting
-reads.
+It covers the full PawnPlus task surface: combinators (all / any), fault reporting
+and auto-raise, and task management (keep a result, cancel, kill, bind a completion
+callback, time out). Start at [[Async]]. The [[Async vs PawnPlus]] comparison and
+[[Async PawnPlus Interop]] page (they run side by side, even in one `.amx`) are the
+interesting reads.
 
 ## Start here
 
