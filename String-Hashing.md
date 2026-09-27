@@ -3,7 +3,10 @@
 `hash()` turns a string into a number at **compile time**, so it can be used
 where only a constant is allowed, above all in a `switch`. It is the native
 pawn-x replacement for YSI's `y_stringhash` (`_H<>` / `YHash`), done in the
-compiler with no macros and no plugin.
+compiler with no macros and no plugin. Four flavours are provided:
+`hash` (djb2), `ihash` (case-insensitive djb2), `fnv1` and `fnv1a` (the two
+32-bit FNV variants). All of them fold literals, hash at runtime, and handle
+packed strings.
 
 ```pawn
 #include <hash>
@@ -53,6 +56,47 @@ identical bit for bit, even for a string long enough to overflow 32 bits.
 
 `hash("")` is `5381`. Hashing is **case-sensitive** (`hash("Gun") != hash("gun")`).
 
+## Variants
+
+Same two-form rule (literal folds, expression lowers to a `stock`), different
+algorithm or case handling:
+
+| Intrinsic | Algorithm | Case | Runtime stock |
+|---|---|---|---|
+| `hash(s)` | djb2 | sensitive | `hash_rt` |
+| `ihash(s)` | djb2 | **insensitive** (A-Z folded to a-z) | `ihash_rt` |
+| `fnv1(s)` | FNV-1 (32-bit) | sensitive | `fnv1_rt` |
+| `fnv1a(s)` | FNV-1a (32-bit) | sensitive | `fnv1a_rt` |
+
+`ihash` is the one you want for command dispatch, where players type `/BUY` and
+`/buy` and both must match:
+
+```pawn
+switch (ihash(cmd))
+{
+    case ihash("buy"):  ...   // matches "buy", "BUY", "Buy", ...
+    case ihash("sell"): ...
+}
+```
+
+FNV-1a of the empty string is its offset basis (`0x811C9DC5`); `fnv1` and `fnv1a`
+of the same non-empty string differ, and both differ from `hash`.
+
+## Packed strings
+
+Every intrinsic handles packed strings as well as unpacked. A packed string
+literal folds to the same value as the equivalent unpacked one, and the runtime
+stocks branch on `ispacked()` so a packed variable hashes to the same value:
+
+```pawn
+hash(!"gun") == hash("gun")   // packed literal, folded
+new p[] = !"gun";
+hash(p) == hash("gun")        // packed variable, at runtime
+```
+
+(Because the runtime path now uses `ispacked`, `<hash>` pulls in `<string>`; the
+compile-time fold still needs no include.)
+
 ## Better than `_H<>`
 
 YSI computes `_H<gun>` with recursive preprocessor macros. That is why the
@@ -67,10 +111,11 @@ string literal directly, so:
 
 ## `hash` as a name
 
-`hash` is a soft keyword: it is the intrinsic **only in call position**
-(directly followed by `(`). Everywhere else it is an ordinary identifier, so
-`new hash;` and `hash = 5;` still work. A function literally named `hash` is the
-one collision (as with the `foreach` / `hook` keywords); rename it.
+`hash` (and `ihash` / `fnv1` / `fnv1a`) is a soft keyword: it is the intrinsic
+**only in call position** (directly followed by `(`). Everywhere else it is an
+ordinary identifier, so `new hash;` and `hash = 5;` still work. A function
+literally named `hash` is the one collision (as with the `foreach` / `hook`
+keywords); rename it.
 
 ## Errors
 
@@ -82,13 +127,16 @@ one collision (as with the `foreach` / `hook` keywords); rename it.
 
 ## Comparison to y_stringhash
 
-| y_stringhash | pawn-x `hash()` |
+| y_stringhash | pawn-x |
 |---|---|
 | `_H<gun>` bareword macro | `hash("gun")` normal string literal |
 | recursive preprocessor fold | compiler fold, one pass |
 | charset `a-z A-Z 0-9 _` + space | any byte |
 | reverse Bernstein (macro-order artifact) | forward djb2 |
+| bernstein / fnv1 / fnv1a variants | `hash` / `ihash` (case-insensitive) / `fnv1` / `fnv1a` |
+| case-insensitive `YHash(str, .sensitive)` | `ihash()` |
+| packed and unpacked strings | packed and unpacked (fold + `ispacked` runtime) |
 | `YHash()` / `Bernstein()` runtime | `hash(expr)`, plugin-free `stock` |
-| separate compile-time and runtime spellings | one `hash()` |
+| separate compile-time and runtime spellings | one name per algorithm |
 
 See the `stringhash_*` tests in the repo for runnable examples.
