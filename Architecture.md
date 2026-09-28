@@ -41,8 +41,8 @@ with no VM surgery at all.
 ## Why no bytecode scanning
 
 YSI's `Hooks_SortPublics()` literally sorts the public-function table in memory and
-patches the AMX header's public count. That's what makes it powerful, and also
-what makes it brittle. pawn-x never touches any of that. The compiler emits the
+patches the AMX header's public count. That's what lets it reorder hooks at
+runtime, and also what makes it brittle. pawn-x never touches any of that. The compiler emits the
 dispatcher directly, and `dynhook` dispatches through the documented
 `amx_FindPublic` + `amx_Exec` API. (There's a subhook on `amx_Exec` itself for
 transparent interception, but that's a stable, well-trodden technique, not header

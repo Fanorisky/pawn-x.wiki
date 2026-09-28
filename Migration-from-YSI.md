@@ -21,17 +21,13 @@ pawn-x is a native, cleaner take on YSI's script layer, not a byte-for-byte
 drop-in. A few behaviors differ on purpose, and each has an upgrade path so
 porting stays predictable.
 
-**Hook default return is 0, not 1.** A hook chain that returns nothing defaults
-to 0 (Pawn's natural default); YSI defaults to 1. A hook that says nothing has
-not claimed the callback. Only a few callbacks relied on the implicit 1.
-Upgrade: `hook default OnFoo = 1;` for those.
-
-**A hook chain returns its last value, not an OR/AND of the whole chain.** YSI
-combines every hook's return by `OR` (default 0) or `AND` (default 1). pawn-x
-returns the last link's value, so each hook's return is unambiguous with no
-hidden interaction between handlers. Upgrade: a hook that wants to claim a
-result and end the chain returns `HOOK_STOP_1` or `HOOK_STOP` (return 1 or 0
-and stop), which is well defined under either model.
+**Hook default return is 0, not 1.** A hook chain with no `hook default` seeds
+at 0 and ORs the hook returns, so it returns 1 if any hook claims the callback,
+matching YSI's default-0 behaviour. YSI's overall implicit default is 1; the
+couple of callbacks that need that get `hook default OnFoo = 1;`, which seeds at
+1 and ANDs the chain (returns 1 only if every hook agrees), again like YSI. So
+the combining matches YSI, only the implicit default differs. `HOOK_STOP` /
+`HOOK_STOP_1` end the chain early with a forced 0 / 1.
 
 **Priority runs higher-first, the opposite of YSI's `@N`.** `hook:100` runs
 before `hook:0`; YSI's `@N` suffix runs the other way. A higher number reads as

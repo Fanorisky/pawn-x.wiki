@@ -50,35 +50,37 @@ hook:-5 OnFoo(a)  { ... }   // runs later
 Higher priority runs first; equal priority keeps source order. The dispatcher is
 stable-sorted at compile time, identically in both passes. No scan, no opcode.
 
-## Default return (`hook default`)
+## Return combining (`hook default`)
 
-By default the callback returns the last hook's chain value. Sometimes you want a
-forced fall-through default instead, which is YSI's `HOOK_RET` (say a command
-callback that must default to 0 unless a hook claims it). Declare it:
+The chain's return is the hook returns combined. The seed and the operator both
+come from `hook default`: the default is 0 unless you set it, which ORs the
+returns, so the callback returns 1 if any hook returns 1 (a command claimed by
+one handler among many). Set a default of 1 to AND them instead, so the callback
+returns 1 only if every hook agrees (YSI's confirm callbacks):
 
 ```pawn
-hook default OnPlayerCommandText = 0;
+hook default OnPlayerCommandText = 0;   // OR, also the implicit default
 
 hook OnPlayerCommandText(playerid, cmd[])
 {
-    if (isMine(cmd)) { /* ... */ return HOOK_STOP_1; }   // claim it -> return 1
-    return HOOK_CONTINUE;                                 // else fall through to 0
+    if (isMine(cmd)) { /* ... */ return HOOK_CONTINUE; }   // claim it, OR gives 1
+    return HOOK_CONTINUE_0;                                 // not mine, chain stays 0
 }
 ```
 
-If no hook stops the chain, it returns the declared default instead of the
-CONTINUE value.
+A hook returns `HOOK_CONTINUE` (1) to claim or `HOOK_CONTINUE_0` (0) to pass, and
+those are OR'd (or AND'd) down the chain. `HOOK_STOP` / `HOOK_STOP_1` end the
+chain immediately with 0 / 1 and skip the rest, the escape hatch when a hook must
+force the final result.
 
 ## Compared to YSI
 
-Three hook behaviors differ from YSI on purpose (see [[Migration from YSI]] for
+Two hook behaviors differ from YSI on purpose (see [[Migration from YSI]] for
 the reasoning and the rest):
 
-- **Default return is 0, not 1.** A chain that returns nothing defaults to 0
-  (Pawn's natural default). Set `hook default Cb = 1;` where YSI relied on the
-  implicit 1.
-- **The chain returns its last value, not an OR/AND of every hook.** To claim a
-  result and end the chain, return `HOOK_STOP_1` or `HOOK_STOP`.
+- **Default return is 0, not 1.** A chain with no `hook default` seeds at 0 and
+  ORs the returns, like YSI's default-0 case. Set `hook default Cb = 1;` where
+  YSI relied on the implicit 1, which also switches the chain to AND.
 - **Priority is higher-first, the opposite of YSI's `@N`.** Invert the numbers
   when porting `hook Foo@N` to `hook:N Foo`.
 
