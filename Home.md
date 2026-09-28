@@ -33,7 +33,7 @@ standalone replacement for YSI, not a co-resident of it.
 | `inline` closures (`using inline` / `using public<sig>`) | `y_inline` |
 | compact [[Switch Codegen]] (range cases) | *(stock-Pawn table bloat)* |
 | `hash()` compile-time + runtime string hashing | `y_stringhash` |
-| `<timers>` thin `SetTimer` wrappers (library, not native) | `y_timers` (partial) |
+| `task Name[ms]()` auto-registered timer + `<timers>` wrappers | `y_timers` (partial) |
 
 Every feature was run on a real `omp-server` and diffed against YSI; the
 `experiments/*/RESULT.md` files in the repo have the captured output.
