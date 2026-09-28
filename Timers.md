@@ -44,10 +44,11 @@ the body to `@pt_Name(playerid)` and synthesises a no-argument dispatcher
 `#include <ptask>` (it pulls `<players>`, so it is kept out of the `<pawn-x>`
 umbrella); exactly one by-value `playerid` parameter.
 
-Requires a host `SetTimer` native (present in any SA-MP / open.mp script). The
-registration is validated by the `task_native` pcode test (a well-formed native
-call) and `task_basic` (the registration fires and calls `SetTimer` with the
-right name/interval/repeat).
+Requires a host `SetTimer` native (present in any SA-MP / open.mp script). Both
+`task` and `ptask` are **validated on a live open.mp 1.5.8 server** (each fires
+9 times over 3 seconds on a real `SetTimer`); the in-harness `task_native` /
+`ptask_native` pcode tests and `ptask_dispatch` fan-out test are the compile-time
+proxies (pawnruns has no SA-MP `SetTimer`).
 
 ## `<timers>`: thin wrappers for on-demand timers
 
