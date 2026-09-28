@@ -69,6 +69,19 @@ hook OnPlayerCommandText(playerid, cmd[])
 If no hook stops the chain, it returns the declared default instead of the
 CONTINUE value.
 
+## Compared to YSI
+
+Three hook behaviors differ from YSI on purpose (see [[Migration from YSI]] for
+the reasoning and the rest):
+
+- **Default return is 0, not 1.** A chain that returns nothing defaults to 0
+  (Pawn's natural default). Set `hook default Cb = 1;` where YSI relied on the
+  implicit 1.
+- **The chain returns its last value, not an OR/AND of every hook.** To claim a
+  result and end the chain, return `HOOK_STOP_1` or `HOOK_STOP`.
+- **Priority is higher-first, the opposite of YSI's `@N`.** Invert the numbers
+  when porting `hook Foo@N` to `hook:N Foo`.
+
 ## Notes
 
 - All hooks of one callback must share an argument *shape* (class + dims per

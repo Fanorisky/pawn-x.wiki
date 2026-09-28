@@ -15,6 +15,45 @@ keywords, so remove the YSI includes rather than keeping them alongside.
 
 Mixing them is a hard compile error (the pawn-x includes detect YSI and stop).
 
+## What behaves differently (by design)
+
+pawn-x is a native, cleaner take on YSI's script layer, not a byte-for-byte
+drop-in. A few behaviors differ on purpose, and each has an upgrade path so
+porting stays predictable.
+
+**Hook default return is 0, not 1.** A hook chain that returns nothing defaults
+to 0 (Pawn's natural default); YSI defaults to 1. A hook that says nothing has
+not claimed the callback. Only a few callbacks relied on the implicit 1.
+Upgrade: `hook default OnFoo = 1;` for those.
+
+**A hook chain returns its last value, not an OR/AND of the whole chain.** YSI
+combines every hook's return by `OR` (default 0) or `AND` (default 1). pawn-x
+returns the last link's value, so each hook's return is unambiguous with no
+hidden interaction between handlers. Upgrade: a hook that wants to claim a
+result and end the chain returns `HOOK_STOP_1` or `HOOK_STOP` (return 1 or 0
+and stop), which is well defined under either model.
+
+**Priority runs higher-first, the opposite of YSI's `@N`.** `hook:100` runs
+before `hook:0`; YSI's `@N` suffix runs the other way. A higher number reads as
+more important, so it goes first. Upgrade: invert the numbers when porting
+`hook Foo@N` to `hook:N Foo`.
+
+**Construct keywords are reserved, so pawn-x and YSI cannot run together.**
+`foreach`, `hook`, `task`, `ptask`, `async`, `await`, `yield`, `inline`, and
+`iterfunc` are real compiler keywords, not optional `__`-prefixed macros. The
+clean syntax is the whole point of moving this into the compiler. The newer
+hash intrinsics (`hash`/`ihash`/`fnv1`/`fnv1a`) are soft in call position
+(usable as identifiers except directly before `(`). Upgrade: rename anything
+that collides, and remove the YSI includes.
+
+**New diagnostics are numbered 253+.** Stock Pawn leaves no free contiguous
+error slots, so pawn-x's new errors live at 253 and up. The known trade-off,
+raised by YSI's author, is that this range blocks future suppressible warnings.
+
+Everything YSI's author flagged as an actual bug (removal-safe `foreach`,
+calling your own `public` when it is also hooked, the empty-state guard, `set*`
+const-correctness) was fixed, not kept.
+
 ## Varargs (see [[Varargs]])
 
 | `y_va` | pawn-x |
