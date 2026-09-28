@@ -19,11 +19,30 @@ manual `SetTimer`, no `forward`/`public`, and crucially **no runtime
 public-table scan** (the `@yT_` bytecode scan + `#emit` that made YSI's
 `y_timers` fragile).
 
-`task` is the native replacement for YSI `task`. **v1 scope:** repeating,
-no arguments. `ptask` (per-player) and timer arguments are rejected with an
-error for now (planned follow-ups). Per-player work meanwhile is a `task` plus
-[[Entity Iterators]] (`foreach (new i : Player)`); deferred/stateful work is
-[[Async]] (`await Async_Ms(ms)`), which keeps locals alive across the wait.
+`task` is the native replacement for YSI `task`: repeating, no arguments (an
+auto-registered timer has no value to pass, so arbitrary arguments are not a
+`task` feature; use `Timer_RepeatEx` or [[Async]] for that). Deferred/stateful
+work is [[Async]] (`await Async_Ms(ms)`), which keeps locals alive across the
+wait.
+
+## `ptask`: per-player
+
+```pawn
+#include <ptask>
+
+ptask PlayerTick[1000](playerid)     // fires every second, for every player online
+{
+    // ... runs once per connected player, with their id ...
+}
+```
+
+`ptask Name[interval](playerid)` is the per-player variant. The compiler hoists
+the body to `@pt_Name(playerid)` and synthesises a no-argument dispatcher
+`@ptd_Name()` (the one actually registered with `SetTimer`) that loops the
+`<players>` set and calls the body per id, through a `Callback:` indirect call:
+`__ptask_dispatch(cb) { foreach (new i : Player) cb(i); }`. Needs an explicit
+`#include <ptask>` (it pulls `<players>`, so it is kept out of the `<pawn-x>`
+umbrella); exactly one by-value `playerid` parameter.
 
 Requires a host `SetTimer` native (present in any SA-MP / open.mp script). The
 registration is validated by the `task_native` pcode test (a well-formed native
@@ -64,7 +83,7 @@ it) costs nothing until you actually call one.
 | Start/stop timers dynamically at runtime | `<timers>` (`Timer_Repeat` / `Timer_Stop`) |
 | Pass arguments to the callback | `Timer_RepeatEx` / `Timer_OnceEx` |
 | Wait, then continue with local state intact | [[Async]] (`await Async_Ms(ms)`) |
-| Per-player periodic work | `task` + `foreach (new i : Player)` |
+| Per-player periodic work | `ptask Name[ms](playerid)` (`#include <ptask>`) |
 
 ## Compared to y_timers
 
@@ -72,5 +91,5 @@ it) costs nothing until you actually call one.
 |---|---|
 | `task Name[ms]()` auto-registered via `@yT_` public-table scan + `#emit` | `task Name[ms]()` auto-registered by compile-time codegen, no scan |
 | `defer` / stateful deferred callback | [[Async]] `await Async_Ms(ms)` |
-| `ptask` per-player | `task` + `foreach (new i : Player)` (native `ptask` planned) |
+| `ptask` per-player | `ptask Name[ms](playerid)` (native, `#include <ptask>`) |
 | runtime scheduling helpers | `<timers>` wrappers |
