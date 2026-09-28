@@ -3,7 +3,7 @@
 pawn-x covers timers two ways: the native **`task`** keyword for auto-registered
 repeating timers, and the thin **`<timers>`** wrappers for on-demand scheduling.
 
-## `task` — native, auto-registered
+## `task`: native, auto-registered
 
 ```pawn
 task Announce[60000]()               // fires every 60000 ms, no boilerplate
@@ -30,7 +30,7 @@ registration is validated by the `task_native` pcode test (a well-formed native
 call) and `task_basic` (the registration fires and calls `SetTimer` with the
 right name/interval/repeat).
 
-## `<timers>` — thin wrappers for on-demand timers
+## `<timers>`: thin wrappers for on-demand timers
 
 For timers you start and stop at runtime (not fixed declarations), `<timers>`
 wraps the host natives with readable names and tagged `Timer:` handles:
