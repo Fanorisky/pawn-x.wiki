@@ -4,6 +4,12 @@
 > was compiled with the patched `build/pawncc` and run on a real `omp-server`. The
 > outputs you see are copied from actual server logs, not made up.
 
+> **Opt-in.** `async` and `await` are off by default. Without the opt-in they are
+> ordinary identifiers, so a variable or parameter may be named `async` or `await`.
+> `#include <async>` turns the keywords on (the include emits `#pragma pawnx_async`).
+> A script that never includes `<async>` keeps both as plain identifiers. See
+> [[Async vs PawnPlus]] for why the default is off.
+
 An `async` function is a coroutine. It runs, hits an `await`, hands control back to
 whoever called it, and resumes later right where it stopped, with every local still
 intact, once the thing it waited on completes.

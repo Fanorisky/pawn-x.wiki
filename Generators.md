@@ -62,6 +62,11 @@ name the reference something else, like `acc`.
 - A generator defines its own order, so wrapping `Reverse(...)` around one is an
   error. Reverse the logic inside the generator instead.
 - `ITER_STOP` is `cellmin`; return it to end iteration.
+- The `yield` keyword (the `yield return x;` generator form) is off by default and
+  is an ordinary identifier until you opt in. `#include <foreach>` turns it on (the
+  include emits `#pragma pawnx_yield`); generators are driven by `foreach`, so that
+  is the include you already have. A script that never includes `<foreach>` can use
+  `yield` as a normal variable or parameter name.
 
 Generators are opt-in (the `iterfunc` qualifier) and emit no new AMX opcode, so
 the output runs on an unmodified server.

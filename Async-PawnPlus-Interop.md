@@ -4,6 +4,23 @@ Two questions come up once you see both exist. Can they run side by side, and ca
 put both in one script? Yes and yes. This page is the how, plus the one gotcha and
 the compiler change that made it possible.
 
+## Opt-in keywords mean no clash by default
+
+pawn-x's `async`/`await`/`yield` keywords are off by default. They turn on only when
+their include opts in: `#include <async>` emits `#pragma pawnx_async` for
+`async`/`await`, and `#include <foreach>` emits `#pragma pawnx_yield` for `yield`. A
+script that includes neither keeps all three as ordinary identifiers.
+
+That is what makes coexistence the easy case. A script that does not
+`#include <async>` or `<foreach>` leaves `async`, `await`, and `yield` free, so
+PawnPlus's own syntax (its `PP_SYNTAX_ASYNC` / `PP_SYNTAX_AWAIT` /
+`PP_SYNTAX_YIELD` macros, enabled with `#define PP_SYNTAX`) works directly, with no
+clash to work around. If you want PawnPlus coroutines, just do not opt pawn-x's
+keywords in, and use PawnPlus the way its own docs describe.
+
+The gotcha below is specifically about the other case: a single script that opts
+pawn-x's keywords *in* and also turns on PawnPlus's macro syntax.
+
 ## They coexist on one server
 
 pawn-x native async needs no plugin; PawnPlus is a plugin. Load PawnPlus.so and run
@@ -69,29 +86,36 @@ way to A/B them: put the identical task in both styles and watch them run next t
 each other. Both hit `sum=140` above, native with no plugin lifting only live
 locals, PawnPlus snapshotting the whole frame via the plugin.
 
-## The one gotcha: don't `#define PP_SYNTAX`
+## The one gotcha: in a combined file, don't `#define PP_SYNTAX`
+
+This gotcha only applies when a single script has opted pawn-x's keywords in (via
+`#include <async>` / `<foreach>`) *and* wants PawnPlus's macro syntax too. If you
+have not opted pawn-x's keywords in, ignore it: `PP_SYNTAX` is fine on its own.
 
 PawnPlus's pretty syntax (`async Task:`, `await task_ms(…)`, `yield`) is a set of
-*preprocessor macros*, gated behind `#define PP_SYNTAX`. Turn them on and PawnPlus's
-`await`/`yield`/`async` macros expand *every* one of those tokens before the lexer
-sees it, which shreds pawn-x's `async`/`await` keywords.
+*preprocessor macros*, gated behind `#define PP_SYNTAX`. Turn them on while pawn-x's
+keywords are also on and PawnPlus's `await`/`yield`/`async` macros expand *every*
+one of those tokens before the lexer sees it, which shreds pawn-x's `async`/`await`
+keywords.
 
-So in a combined file, leave `PP_SYNTAX` off and drive PawnPlus through its raw
+So in that combined file, leave `PP_SYNTAX` off and drive PawnPlus through its raw
 natives: `wait_ms()`, `task_new()`, `task_await(t)`, `task_yield(x)`, `task_ms()`.
 A little less sugary than PawnPlus's macro form, but fully functional. pawn-x keeps
 its keywords; PawnPlus works via natives. (If you want PawnPlus's macro sugar, put
-that code in its own `.amx`; see the coexistence section.)
+that code in its own `.amx`, or simply don't opt pawn-x's keywords into that script;
+see the coexistence section.)
 
 ## Why pawn-x couldn't compile PawnPlus before: context-sensitive keywords
 
 This one deserves its own note, because it's a general interop fix, not a PawnPlus
 special-case.
 
-pawn-x reserves `async`, `await`, `yield`, `hook`, `iterfunc`, `foreach` as
-keywords. PawnPlus.inc has a native prototype `native pp_hook_strlen(bool:hook)`.
-It uses `hook` as a *parameter name*. The old lexer always tokenized `hook` as the
-keyword, so that line (and the whole include) refused to compile. Just two lines,
-but they blocked the entire file.
+pawn-x treats `hook`, `iterfunc`, `foreach` as keywords, and `async`, `await`,
+`yield` as opt-in keywords that are off unless a `#pragma` (emitted by `<async>` /
+`<foreach>`) arms them. PawnPlus.inc has a native prototype
+`native pp_hook_strlen(bool:hook)`. It uses `hook` as a *parameter name*. The old
+lexer always tokenized `hook` as the keyword, so that line (and the whole include)
+refused to compile. Just two lines, but they blocked the entire file.
 
 The fix makes those keywords *soft*: they're keywords only in their own
 statement/expression positions. In a name position (after a tag like `bool:hook`,
